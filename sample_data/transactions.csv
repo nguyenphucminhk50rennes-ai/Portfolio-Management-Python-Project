@@ -1,0 +1,5 @@
+Transaction Date,Ticker,Type,Amount,Price,Quantity
+2023-07-01,AAPL,Buy,2000,190,10.52
+2023-09-15,MSFT,Buy,3000,330,9.09
+2024-03-10,AAPL,Sell,1000,220,4.54
+2024-06-01,NVDA,Buy,2500,120,20.83

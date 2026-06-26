@@ -29,7 +29,7 @@ SLATE_BLUE = "#8D9AC5"
 PEACH = "#FFC2B8"
 ROSE = "#E17A8D"
 PALETTE = [NAVY, BLUE, SLATE_BLUE, PEACH, ROSE]
-DASHBOARD_VERSION = "2026.06.19-frontier-v2"
+DASHBOARD_VERSION = "2026.06.20-two-tab-v1"
 POPULAR_TICKERS = [
     "AAPL",
     "MSFT",
@@ -111,6 +111,42 @@ def apply_custom_styles() -> None:
             font-weight: 750;
             letter-spacing: .01em;
             margin-bottom: .65rem;
+        }}
+
+        .course-header {{
+            color: var(--navy);
+            font-size: 1.22rem;
+            font-weight: 820;
+            letter-spacing: -.025em;
+            margin-bottom: .35rem;
+        }}
+
+        .tracker-badge {{
+            display: inline-flex;
+            border: 1px solid #cbd5f4;
+            background: #f4f6ff;
+            color: var(--blue);
+            border-radius: 7px;
+            padding: .27rem .58rem;
+            font-size: .69rem;
+            font-weight: 760;
+            margin-bottom: .8rem;
+        }}
+
+        [data-baseweb="tab-list"] {{
+            gap: 1.4rem;
+            border-bottom: 1px solid #e2e7f1;
+        }}
+
+        [data-baseweb="tab"] {{
+            color: #657595;
+            font-weight: 730;
+            padding-left: .35rem;
+            padding-right: .35rem;
+        }}
+
+        [data-baseweb="tab"][aria-selected="true"] {{
+            color: var(--blue);
         }}
 
         .page-title {{
@@ -434,6 +470,8 @@ class DashboardApp:
         if st.session_state.get("dashboard_version") != DASHBOARD_VERSION:
             st.session_state.pop("analysis_result", None)
             st.session_state.pop("analysis_error", None)
+            st.session_state.pop("management_result", None)
+            st.session_state.pop("management_error", None)
             st.session_state["dashboard_version"] = DASHBOARD_VERSION
 
     @staticmethod
@@ -923,8 +961,19 @@ class DashboardApp:
                 mime="text/csv",
             )
 
-    def run(self) -> None:
-        """Run the dashboard event loop."""
+    @staticmethod
+    def render_course_header() -> None:
+        """Render the shared course identity above both workflow tabs."""
+        st.markdown(
+            """
+            <div class="course-header">Team 1 - Courses : Intro to Python</div>
+            <div class="tracker-badge">Transaction-Based Tracker</div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    def run_optimization_tab(self) -> None:
+        """Run the existing planning and optimization workflow."""
         submitted, inputs = self.render_header_and_inputs()
 
         if submitted:
@@ -955,6 +1004,21 @@ class DashboardApp:
         st.caption(
             "Educational analytics only. Historical results do not guarantee future performance."
         )
+
+    def run(self) -> None:
+        """Run Portfolio Management first and Portfolio Optimization second."""
+        # Import after set_page_config so cached Streamlit functions in the
+        # management module cannot run before page configuration.
+        from portfolio_dashboard.management_ui import PortfolioManagementDashboard
+
+        self.render_course_header()
+        management_tab, optimization_tab = st.tabs(
+            ["Portfolio Management", "Portfolio Optimization"]
+        )
+        with management_tab:
+            PortfolioManagementDashboard().render()
+        with optimization_tab:
+            self.run_optimization_tab()
 
 
 if __name__ == "__main__":
